@@ -4,6 +4,7 @@ import TestDesignWorkspace from './TestDesignWorkspace'
 import TraceabilityWorkspace from './TraceabilityWorkspace'
 import AutomationWorkspace from './AutomationWorkspace'
 import QualityAnalyticsWorkspace from './QualityAnalyticsWorkspace'
+import TestDocumentationWorkspace from './TestDocumentationWorkspace'
 
 export type WorkspaceFocus = { type: 'requirement' | 'criterion' | 'case', id: string }
 
@@ -20,5 +21,6 @@ export default function ProjectQualityWorkspace({ projectId }: { projectId: stri
     <TraceabilityWorkspace projectId={projectId} refreshKey={revision} onOpen={setFocus}/>
     <AutomationWorkspace projectId={projectId} refreshKey={revision} onExecuted={changed} onOpen={setFocus}/>
     <QualityAnalyticsWorkspace projectId={projectId} refreshKey={revision} onOpen={setFocus}/>
+    <TestDocumentationWorkspace projectId={projectId}/>
   </>
 }

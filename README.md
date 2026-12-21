@@ -22,8 +22,9 @@ TestPilot is a local quality engineering workspace for turning requirements into
 - Download suites with a traceability manifest and navigate between cases and executions.
 - Review requirement, criterion and case execution coverage, with CSV export.
 - Analyze failed runs using the free local mock provider and retain analysis history.
+- Generate immutable test documentation snapshots and export PDF, Excel, CSV and Markdown.
 
-Real LLM integration and PDF/Excel documentation exports remain planned. Test design and failure analysis currently use free local mock providers.
+Real LLM integration remains planned. Test design and failure analysis currently use free local mock providers.
 
 ## Local setup
 
@@ -55,6 +56,8 @@ Use `pnpm install` and `pnpm dev` if you prefer pnpm. Open [the workspace](http:
 | --- | --- | --- |
 | `TESTPILOT_DATABASE_URL` | `sqlite:///./testpilot.db` | SQLAlchemy connection URL |
 | `TESTPILOT_FRONTEND_ORIGIN` | `http://localhost:5173` | Browser origin for the API |
+| `TESTPILOT_PDF_FONT` | Bundled Vera | Optional path to a TrueType font for PDF text |
+| `TESTPILOT_PDF_BOLD_FONT` | Regular PDF font | Optional path to a bold TrueType font |
 
 Run Alembic from `backend` so the default SQLite path is consistent with the server. Chrome is required for browser execution. Selenium Manager can download a matching driver on first use. Set `TESTPILOT_CHROME_DRIVER` to the full path of an existing ChromeDriver executable to use it instead.
 
@@ -94,6 +97,14 @@ The downloaded suite requires this repository's Python environment and the runni
 
 **Failure investigation** accepts completed runs containing failed cases. The local mock provider classifies Robot messages and suggests checks. These suggestions are hypotheses for review. Analyses are saved with their provider version and link back to the execution. Robot results remain authoritative.
 
+## Test documentation
+
+In **Test documentation**, enter a title and select **Generate document**. At least one approved requirement is needed. The saved snapshot includes approved requirements and cases, non-excluded criteria, scenarios, source excerpts, coverage, recorded executions and any saved failure suggestions. Historical executions are marked when they no longer match the current case.
+
+Select a saved document to preview it or download PDF, Excel, CSV or Markdown. PDF and Markdown provide a readable report. Excel contains separate worksheets for requirements, criteria, scenarios, cases, steps, executions and traceability. CSV contains traceability rows. Exports use the saved snapshot, so later edits appear only in a newly generated document.
+
+PDF export checks font coverage. If a character is unavailable, configure a TrueType font that includes it and restart the API. The other export formats remain available.
+
 ## Verification
 
 From `backend`, run `pytest` with the virtual environment activated, or use `..\.venv\Scripts\python.exe -m pytest`. Run `npm run build` from `frontend` for the frontend type check and production build. Browser execution additionally requires Chrome and a matching driver.
@@ -102,4 +113,4 @@ From `backend`, run `pytest` with the virtual environment activated, or use `..\
 
 The FastAPI application exposes project routes under `/api/projects`. Pydantic validates request and response data. SQLAlchemy models persist projects and Alembic manages schema changes. The React application calls the API through the Vite development proxy. Project IDs are UUIDs and remain stable through edits and archival.
 
-The next phase adds professional test documentation and PDF/Excel exports.
+The next phase can complete the optional OpenAI provider integration and the final end-to-end prototype checks. The local mock remains the default.

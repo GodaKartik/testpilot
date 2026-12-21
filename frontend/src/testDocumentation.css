@@ -1,0 +1,31 @@
+.documentation-workspace { margin-top: 22px; }
+.documentation-body { padding: 20px 22px; }
+.documentation-body h3 { font-size: 16px; color: #303449; margin: 16px 0 8px; }
+.document-controls, .document-preview-heading, .document-downloads { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.document-controls { align-items: end; }
+.document-controls label { display: grid; gap: 5px; flex: 1; min-width: 190px; font-size: 13px; font-weight: 650; }
+.document-controls input { border: 1px solid #d8dbe7; border-radius: 8px; padding: 9px 10px; }
+.document-history { display: grid; gap: 6px; }
+.document-history button { display: grid; justify-content: start; text-align: left; gap: 4px; padding: 10px 12px; background: #f8f8fc; border: 1px solid #e1e3ed; border-radius: 8px; color: #303449; }
+.document-history button.document-selected { border-color: #8170e5; background: #f1efff; }
+.document-history small, .document-detail small, .document-execution small { display: block; color: #697086; font-weight: 400; }
+.document-preview { border-top: 1px solid #e1e3ed; margin-top: 18px; padding-top: 16px; }
+.document-preview-heading { justify-content: space-between; }
+.document-preview-heading h3 { margin: 3px 0; font-size: 19px; }
+.document-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 14px 0; }
+.document-totals > div { display: grid; gap: 3px; padding: 11px; background: #f8f8fc; border: 1px solid #e1e3ed; border-radius: 9px; }
+.document-totals strong { font-size: 22px; color: #303449; }
+.document-totals small, .document-totals span { color: #697086; font-size: 12px; }
+.document-requirements { display: grid; gap: 8px; margin-top: 12px; }
+.document-requirement { border: 1px solid #e1e3ed; border-radius: 10px; }
+.document-requirement summary { padding: 12px; cursor: pointer; color: #303449; }
+.document-detail { padding: 0 12px 12px; font-size: 13px; color: #454b61; overflow-wrap: anywhere; }
+.document-detail h4 { margin: 14px 0 5px; color: #303449; }
+.document-detail p { margin: 5px 0; }
+.document-case { border-top: 1px solid #e1e3ed; padding: 10px 0; }
+.document-case ol { padding-left: 22px; }
+.document-execution { border-left: 3px solid #a99af4; margin: 8px 0; padding-left: 10px; }
+@media (max-width: 650px) {
+  .documentation-body { padding: 15px; }
+  .document-totals { grid-template-columns: 1fr; }
+}
