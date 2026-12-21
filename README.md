@@ -1,6 +1,6 @@
 # TestPilot
 
-TestPilot is a quality engineering workspace for turning requirements into traceable tests and automation. Phase 1 provides the project workspace and application foundation.
+TestPilot is a local quality engineering workspace for turning requirements into traceable tests and automation.
 
 ## What works locally
 
@@ -17,8 +17,11 @@ TestPilot is a quality engineering workspace for turning requirements into trace
 - Preserve earlier design revisions when an approved requirement changes.
 - Review acceptance criteria and link a case to multiple criteria in its requirement.
 - View and export a requirement traceability matrix with coverage counts.
+- Map approved cases to local demo behaviors and generate executable Robot Framework suites.
+- Run suites in headless Chrome and inspect actual results, screenshots and Robot reports.
+- Download suites with a traceability manifest and navigate between cases and executions.
 
-Real LLM integration, Robot Framework automation and reporting remain planned. No sample execution results are displayed.
+Real LLM integration, failure analysis and document exports remain planned. Generation currently uses the free local mock provider.
 
 ## Local setup
 
@@ -51,7 +54,7 @@ Use `pnpm install` and `pnpm dev` if you prefer pnpm. Open [the workspace](http:
 | `TESTPILOT_DATABASE_URL` | `sqlite:///./testpilot.db` | SQLAlchemy connection URL |
 | `TESTPILOT_FRONTEND_ORIGIN` | `http://localhost:5173` | Browser origin for the API |
 
-Run Alembic from `backend` so the default SQLite path is consistent with the server.
+Run Alembic from `backend` so the default SQLite path is consistent with the server. Chrome is required for browser execution. Selenium Manager can download a matching driver on first use. Set `TESTPILOT_CHROME_DRIVER` to the full path of an existing ChromeDriver executable to use it instead.
 
 ## Requirements workflow
 
@@ -73,12 +76,22 @@ The project’s **Requirement traceability matrix** links requirements, source d
 
 Coverage counts approved requirements and non-excluded criteria linked to approved cases. Editing or excluding a criterion returns its linked approved cases to draft. Previous requirement revisions remain available in the test design history.
 
+## Robot Framework automation
+
+Start the API on port 8000 and open a project. In **Robot Framework execution**, map each approved case to the matching demo behavior, select mapped cases and generate a suite. The demo task board supports adding tasks, completing tasks and filtering completed tasks. The mapping is a manual review step and only these three behaviors are available.
+
+Use **Preview** to inspect generated files or **ZIP** to download the suite, shared keywords and `manifest.json`. The manifest records the reviewed requirement, source excerpt, criteria, case reason, steps and expected behavior. A suite becomes outdated when a mapped case or its traceability changes. Generate a new suite before running it again.
+
+Select **Run** to execute the suite against the local demo at `http://127.0.0.1:8000/api/demo`. Execution uses Robot Framework and SeleniumLibrary with headless Chrome. A run can take up to three minutes. Execution history links to the real Robot log, report, output XML and captured screenshots when available. Select a result in the traceability matrix to jump to its execution.
+
+The downloaded suite requires this repository's Python environment and the running demo API. From `backend`, extract the ZIP and run `..\.venv\Scripts\python.exe -m robot --variable BASE_URL:http://127.0.0.1:8000/api/demo PATH_TO_SUITE\suite.robot`.
+
 ## Verification
 
-From `backend`, run `pytest` with the virtual environment activated, or use `..\.venv\Scripts\python.exe -m pytest`. Run `npm run build` from `frontend` for the frontend type check and production build. GitHub Actions runs both checks and applies the initial migration.
+From `backend`, run `pytest` with the virtual environment activated, or use `..\.venv\Scripts\python.exe -m pytest`. Run `npm run build` from `frontend` for the frontend type check and production build. Browser execution additionally requires Chrome and a matching driver.
 
 ## Architecture
 
 The FastAPI application exposes project routes under `/api/projects`. Pydantic validates request and response data. SQLAlchemy models persist projects and Alembic manages schema changes. The React application calls the API through the Vite development proxy. Project IDs are UUIDs and remain stable through edits and archival.
 
-The next phase develops traceability reporting and the review workflow further. Robot Framework generation and execution follow later.
+The next phase adds AI-assisted failure analysis and coverage reporting using the local mock provider until a paid API is explicitly enabled.

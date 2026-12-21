@@ -2,7 +2,10 @@ import { request } from './api'
 import type { CaseStatus } from './generationApi'
 
 export interface TraceScenario { id: string, code: string, title: string }
-export interface TraceCase extends TraceScenario { status: CaseStatus, priority: string, scenario_id: string }
+export interface TraceExecution { id: string, suite_name: string, status: string, created_at: string }
+export interface TraceCase extends TraceScenario {
+  status: CaseStatus, priority: string, scenario_id: string, executions: TraceExecution[]
+}
 export interface TraceCriterion {
   id: string, code: string, statement: string, status: CaseStatus, scenarios: TraceScenario[], cases: TraceCase[],
 }

@@ -54,7 +54,9 @@ export default function TraceabilityWorkspace({ projectId, refreshKey, onOpen }:
                 <td>{criterion?.scenarios.length ? criterion.scenarios.map(s => <div key={s.id}>{s.code}</div>) : <small>—</small>}</td>
                 <td>{criterion?.cases.length ? criterion.cases.map(c => <div key={c.id}>
                   <button className="text-button" onClick={() => onOpen({ type: 'case', id: c.id })}>{c.code}</button>
-                  <span className={`badge review-${c.status}`}>{c.status}</span></div>) : <small>No linked case</small>}</td>
+                  <span className={`badge review-${c.status}`}>{c.status}</span>
+                  {c.executions.map(e => <a className="trace-execution" href={`#execution-${e.id}`} key={e.id}
+                    title={e.suite_name}>{e.status} · {e.suite_name}</a>)}</div>) : <small>No linked case</small>}</td>
               </tr>))}</tbody></table></div>}
       </>}
     </div>

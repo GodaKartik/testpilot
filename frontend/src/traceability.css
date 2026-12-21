@@ -14,6 +14,7 @@
 .trace-table td { vertical-align: top; overflow-wrap: anywhere; }
 .trace-table td small { display: block; color: #777c90; margin-top: 4px; }
 .trace-table .text-button { padding: 2px 4px; }
+.trace-execution { display: block; color: #5543bc; font-size: 12px; margin-top: 4px; }
 .design-section-heading { display: flex; align-items: center; justify-content: space-between; }
 .criterion-options { border: 1px solid #d8dbe7; border-radius: 8px; padding: 10px; }
 .criterion-options legend { font-size: 13px; font-weight: 650; color: #373b50; }

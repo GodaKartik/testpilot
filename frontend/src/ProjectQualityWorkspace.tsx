@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import RequirementsWorkspace from './RequirementsWorkspace'
 import TestDesignWorkspace from './TestDesignWorkspace'
 import TraceabilityWorkspace from './TraceabilityWorkspace'
+import AutomationWorkspace from './AutomationWorkspace'
 
 export type WorkspaceFocus = { type: 'requirement' | 'criterion' | 'case', id: string }
 
@@ -16,5 +17,6 @@ export default function ProjectQualityWorkspace({ projectId }: { projectId: stri
     <TestDesignWorkspace projectId={projectId} refreshKey={revision} onChange={changed}
       focus={focus?.type === 'case' || focus?.type === 'criterion' ? focus : undefined} onFocused={clearFocus} onOpen={setFocus}/>
     <TraceabilityWorkspace projectId={projectId} refreshKey={revision} onOpen={setFocus}/>
+    <AutomationWorkspace projectId={projectId} refreshKey={revision} onExecuted={changed} onOpen={setFocus}/>
   </>
 }

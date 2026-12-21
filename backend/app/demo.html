@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TestPilot Task Demo</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; color: #27243c; background: #f4f3fa; margin: 0; }
+    main { max-width: 620px; margin: 60px auto; background: white; padding: 28px; border-radius: 16px; }
+    h1 { margin-top: 0; } form, nav, li { display: flex; gap: 10px; margin: 16px 0; }
+    input, button { font: inherit; padding: 9px 12px; border: 1px solid #c9c5da; border-radius: 7px; }
+    input { flex: 1; min-width: 0; } button { cursor: pointer; background: #eeeafd; color: #4333a1; }
+    ul { padding: 0; list-style: none; } li { align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; }
+    li[data-complete="true"] span { text-decoration: line-through; }
+    [aria-pressed="true"] { background: #6655d9; color: white; }
+  </style>
+</head>
+<body>
+<main>
+  <p>TESTPILOT DEMO</p>
+  <h1>Task board</h1>
+  <form id="task-form">
+    <input data-testid="task-name" aria-label="Task name" required maxlength="100" placeholder="Task name">
+    <button data-testid="add-task" type="submit">Add task</button>
+  </form>
+  <nav aria-label="Task filter">
+    <button data-testid="filter-all" aria-pressed="true">All</button>
+    <button data-testid="filter-completed" aria-pressed="false">Completed</button>
+  </nav>
+  <ul data-testid="task-list"></ul>
+</main>
+<script>
+  const tasks = [];
+  let filter = 'all';
+  const form = document.querySelector('#task-form');
+  const input = document.querySelector('[data-testid="task-name"]');
+  const list = document.querySelector('[data-testid="task-list"]');
+  function render() {
+    list.replaceChildren();
+    tasks.filter(task => filter === 'all' || task.complete).forEach(task => {
+      const row = document.createElement('li');
+      row.dataset.testid = 'task-row';
+      row.dataset.complete = String(task.complete);
+      const name = document.createElement('span');
+      name.dataset.testid = 'task-label';
+      name.textContent = task.name;
+      const button = document.createElement('button');
+      button.dataset.testid = 'complete-task';
+      button.textContent = task.complete ? 'Completed' : 'Complete';
+      button.disabled = task.complete;
+      button.addEventListener('click', () => { task.complete = true; render(); });
+      row.append(name, button);
+      list.append(row);
+    });
+    document.querySelector('[data-testid="filter-all"]').setAttribute('aria-pressed', String(filter === 'all'));
+    document.querySelector('[data-testid="filter-completed"]').setAttribute('aria-pressed', String(filter === 'completed'));
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    tasks.push({ name, complete: false });
+    input.value = '';
+    render();
+  });
+  document.querySelector('[data-testid="filter-all"]').onclick = () => { filter = 'all'; render(); };
+  document.querySelector('[data-testid="filter-completed"]').onclick = () => { filter = 'completed'; render(); };
+</script>
+</body>
+</html>
