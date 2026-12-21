@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings
 from app.projects import router
+from app.requirements import router as requirements_router
 
 app = FastAPI(title="TestPilot API", version="0.1.0")
 app.add_middleware(
@@ -12,6 +13,7 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(router, prefix="/api")
+app.include_router(requirements_router, prefix="/api")
 
 
 @app.get("/api/health", tags=["health"])

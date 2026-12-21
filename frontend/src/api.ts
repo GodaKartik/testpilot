@@ -10,7 +10,7 @@ export interface Project {
 export type ProjectInput = Pick<Project, 'name' | 'description'>
 export type ProjectUpdate = ProjectInput & { status: ProjectStatus }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...options?.headers },
