@@ -20,8 +20,10 @@ TestPilot is a local quality engineering workspace for turning requirements into
 - Map approved cases to local demo behaviors and generate executable Robot Framework suites.
 - Run suites in headless Chrome and inspect actual results, screenshots and Robot reports.
 - Download suites with a traceability manifest and navigate between cases and executions.
+- Review requirement, criterion and case execution coverage, with CSV export.
+- Analyze failed runs using the free local mock provider and retain analysis history.
 
-Real LLM integration, failure analysis and document exports remain planned. Generation currently uses the free local mock provider.
+Real LLM integration and PDF/Excel documentation exports remain planned. Test design and failure analysis currently use free local mock providers.
 
 ## Local setup
 
@@ -86,6 +88,12 @@ Select **Run** to execute the suite against the local demo at `http://127.0.0.1:
 
 The downloaded suite requires this repository's Python environment and the running demo API. From `backend`, extract the ZIP and run `..\.venv\Scripts\python.exe -m robot --variable BASE_URL:http://127.0.0.1:8000/api/demo PATH_TO_SUITE\suite.robot`.
 
+## Quality coverage and failure investigation
+
+**Quality coverage** counts approved requirements, non-excluded criteria and approved linked cases. A group is exercised when at least one linked case has a PASS or FAIL result. A group passes only when all its linked cases pass. SKIP results remain visible and do not count as exercised. The latest result is used only when the case and its mapping still match the suite snapshot. Editing a case or mapping requires a new run for current coverage.
+
+**Failure investigation** accepts completed runs containing failed cases. The local mock provider classifies Robot messages and suggests checks. These suggestions are hypotheses for review. Analyses are saved with their provider version and link back to the execution. Robot results remain authoritative.
+
 ## Verification
 
 From `backend`, run `pytest` with the virtual environment activated, or use `..\.venv\Scripts\python.exe -m pytest`. Run `npm run build` from `frontend` for the frontend type check and production build. Browser execution additionally requires Chrome and a matching driver.
@@ -94,4 +102,4 @@ From `backend`, run `pytest` with the virtual environment activated, or use `..\
 
 The FastAPI application exposes project routes under `/api/projects`. Pydantic validates request and response data. SQLAlchemy models persist projects and Alembic manages schema changes. The React application calls the API through the Vite development proxy. Project IDs are UUIDs and remain stable through edits and archival.
 
-The next phase adds AI-assisted failure analysis and coverage reporting using the local mock provider until a paid API is explicitly enabled.
+The next phase adds professional test documentation and PDF/Excel exports.

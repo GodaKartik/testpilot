@@ -7,6 +7,8 @@ from app.requirements import router as requirements_router
 from app.generation import router as generation_router
 from app.traceability import router as traceability_router
 from app.automation import router as automation_router
+from app.failure_analysis import router as failure_analysis_router
+from app.coverage import router as coverage_router
 
 app = FastAPI(title="TestPilot API", version="0.1.0")
 app.add_middleware(
@@ -20,6 +22,8 @@ app.include_router(requirements_router, prefix="/api")
 app.include_router(generation_router, prefix="/api")
 app.include_router(traceability_router, prefix="/api")
 app.include_router(automation_router, prefix="/api")
+app.include_router(failure_analysis_router, prefix="/api")
+app.include_router(coverage_router, prefix="/api")
 
 
 @app.get("/api/health", tags=["health"])

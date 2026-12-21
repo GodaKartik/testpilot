@@ -1,0 +1,38 @@
+.quality-analytics { margin-top: 22px; }
+.analytics-body { padding: 20px 22px; }
+.coverage-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.coverage-card { border: 1px solid #e1e3ed; border-radius: 11px; background: #f8f8fc; padding: 14px; }
+.coverage-card small, .coverage-card strong { display: block; }
+.coverage-card small { color: #62687b; font-size: 12px; font-weight: 650; }
+.coverage-card strong { color: #303449; font-size: 25px; margin: 4px 0 8px; }
+.coverage-card strong span { color: #777c90; font-size: 17px; }
+.coverage-card progress { width: 100%; height: 8px; accent-color: #705ddd; }
+.coverage-card > div { display: flex; justify-content: space-between; gap: 6px; color: #62687b; font-size: 11px; margin-top: 5px; }
+.coverage-card p { color: #62687b; font-size: 11px; margin-top: 8px; }
+.coverage-filter { margin: 14px 0; }
+.coverage-list { display: grid; gap: 8px; }
+.coverage-row, .analysis-record { border: 1px solid #e1e3ed; border-radius: 10px; }
+.coverage-row summary { padding: 12px; cursor: pointer; color: #303449; }
+.coverage-row summary > span:first-child { margin-right: 10px; }
+.coverage-detail, .analysis-record { padding: 12px; }
+.coverage-criterion, .analysis-item { border-top: 1px solid #e8e8f0; padding: 10px 0; margin-top: 8px; }
+.coverage-criterion p, .analysis-item p { font-size: 13px; color: #454b61; margin: 5px 0; }
+.coverage-case, .analysis-record-heading, .analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.coverage-case { font-size: 12px; margin-top: 4px; }
+.coverage-case a, .analysis-record-heading a { color: #5543bc; }
+.coverage-badge { display: inline-block; border-radius: 5px; padding: 3px 7px; margin-left: 6px; background: #ececf4; color: #525871; font-size: 11px; font-weight: 700; text-transform: capitalize; }
+.coverage-pass { color: #176b43; background: #e0f5e9; }
+.coverage-fail { color: #9a3131; background: #fce8e8; }
+.coverage-partial, .coverage-skip { color: #795b16; background: #fff1cc; }
+.analysis-controls { align-items: end; margin-bottom: 12px; }
+.analysis-controls label { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.analysis-controls select { background: white; border: 1px solid #d8dbe7; border-radius: 8px; padding: 9px 10px; max-width: 100%; }
+.analytics-body h3 { font-size: 16px; color: #303449; margin: 18px 0 8px; }
+.analysis-record-heading { justify-content: space-between; }
+.analysis-record-heading small, .analysis-item small { display: block; color: #697086; margin-top: 4px; }
+.analysis-item ul { padding-left: 20px; margin: 7px 0 0; font-size: 13px; color: #454b61; }
+@media (max-width: 750px) {
+  .coverage-cards { grid-template-columns: 1fr; }
+  .analytics-body { padding: 15px; }
+  .quality-analytics .panel-heading { flex-wrap: wrap; }
+}
