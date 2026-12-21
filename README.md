@@ -23,8 +23,9 @@ TestPilot is a local quality engineering workspace for turning requirements into
 - Review requirement, criterion and case execution coverage, with CSV export.
 - Analyze failed runs using the free local mock provider and retain analysis history.
 - Generate immutable test documentation snapshots and export PDF, Excel, CSV and Markdown.
+- Configure an optional OpenAI provider for test design and failure analysis, with validated structured outputs and project usage history.
 
-Real LLM integration remains planned. Test design and failure analysis currently use free local mock providers.
+The local mock provider is the default. No OpenAI account or paid API calls are required.
 
 ## Local setup
 
@@ -75,6 +76,25 @@ After approving requirements, select **Generate with mock** in the project’s t
 
 Generation is deterministic and uses no API key or paid service. The templates are intentionally basic. Changing an approved requirement allows generation of a new revision while retaining earlier cases. Use **Show previous revisions** to inspect history.
 
+Use **Regenerate all** to create fresh revisions for approved requirements, including when changing providers. Previous revisions remain available, and new cases require review and approval.
+
+## Optional OpenAI provider
+
+Keep the default mock provider while developing the prototype. OpenAI is available only after explicitly enabling it in the backend environment. Requests may incur charges and send the selected requirement or failure details to OpenAI.
+
+To enable it for a backend session, set these variables before starting the API. Supply the API key through your environment or secret manager and keep it out of source files.
+
+~~~powershell
+$env:TESTPILOT_LLM_PROVIDER = 'openai'
+$env:TESTPILOT_ALLOW_PAID_LLM = 'true'
+$env:TESTPILOT_OPENAI_MODEL = '<structured-output-compatible-model>'
+# Set OPENAI_API_KEY securely in the backend environment.
+~~~
+
+Restart the backend after changing environment variables. Set `TESTPILOT_LLM_PROVIDER` to `mock` to return to free local generation. The optional limits `TESTPILOT_OPENAI_TIMEOUT_SECONDS`, `TESTPILOT_OPENAI_MAX_RETRIES` and `TESTPILOT_OPENAI_MAX_OUTPUT_TOKENS` default to 60, 2 and 4000 respectively.
+
+The project’s **LLM provider and usage** panel shows the active provider, prompt versions and recorded requests. Token counts appear when returned by the provider. Requests without reported usage remain marked as unknown. The panel does not estimate charges. The backend validates generated outputs and retains execution results independently of AI suggestions.
+
 ## Traceability and review
 
 The project’s **Requirement traceability matrix** links requirements, source documents, criteria, scenarios and cases. Select an ID to open its review dialog. Use **Export CSV** to download the matrix.
@@ -109,8 +129,10 @@ PDF export checks font coverage. If a character is unavailable, configure a True
 
 From `backend`, run `pytest` with the virtual environment activated, or use `..\.venv\Scripts\python.exe -m pytest`. Run `npm run build` from `frontend` for the frontend type check and production build. Browser execution additionally requires Chrome and a matching driver.
 
+With the API running on port 8000 and the mock provider enabled, run `..\.venv\Scripts\python.exe ..\scripts\local_smoke.py` from `backend` to verify generation, real browser execution, coverage and exports. The script archives its verification project afterward.
+
 ## Architecture
 
 The FastAPI application exposes project routes under `/api/projects`. Pydantic validates request and response data. SQLAlchemy models persist projects and Alembic manages schema changes. The React application calls the API through the Vite development proxy. Project IDs are UUIDs and remain stable through edits and archival.
 
-The next phase can complete the optional OpenAI provider integration and the final end-to-end prototype checks. The local mock remains the default.
+The local mock remains the default. The optional OpenAI integration is covered by offline SDK and API tests. A live OpenAI request requires an explicitly configured account and is not part of local verification.

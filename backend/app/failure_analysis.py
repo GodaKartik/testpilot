@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 from app.analysis_models import FailureAnalysis
 from app.automation_models import AutomationRun, AutomationSuite
 from app.database import get_session
-from app.failure_provider import FailureAdvice, FailureProvider, MockFailureProvider
+from app.failure_provider import FailureAdvice, FailureProvider
+from app.llm_client import LlmProviderError
+from app.llm_providers import failure_provider, provider_client
 from app.projects import find_project
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["failure analysis"])
@@ -43,8 +45,9 @@ class AnalysisWorkspace(BaseModel):
     failed_runs: list[FailedRun]
 
 
-def get_failure_provider() -> FailureProvider:
-    return MockFailureProvider()
+def get_failure_provider(project_id: str, session: Session = Depends(get_session)):
+    with provider_client(project_id, session) as client:
+        yield failure_provider(client)
 
 
 def analysis_read(record: FailureAnalysis, suite_name: str) -> AnalysisRead:
@@ -96,6 +99,8 @@ def analyze_run(project_id: str, run_id: str, session: Session = Depends(get_ses
             items.append(AnalyzedCase(**advice.model_dump(), case_id=case["case_id"], code=case["code"],
                                       requirement_code=case["requirement_code"],
                                       criterion_codes=case["criterion_codes"]).model_dump())
+    except LlmProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=502, detail="Failure analysis could not be validated.") from exc
     record = FailureAnalysis(run_id=run_id, provider=provider.name, version=provider.version, items=items)

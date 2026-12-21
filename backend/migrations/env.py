@@ -9,6 +9,7 @@ from app import generation_models  # noqa: F401
 from app import automation_models  # noqa: F401
 from app import analysis_models  # noqa: F401
 from app import documentation_models  # noqa: F401
+from app import llm_models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", Settings().database_url.replace("%", "%%"))

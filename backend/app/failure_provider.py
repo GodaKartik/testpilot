@@ -1,11 +1,12 @@
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Cause = Literal["environment", "locator", "timing", "assertion", "unknown"]
 
 
 class FailureAdvice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     cause: Cause
     summary: str = Field(min_length=1, max_length=500)
     evidence: str = Field(min_length=1, max_length=500)

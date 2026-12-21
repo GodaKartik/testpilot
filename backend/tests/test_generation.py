@@ -90,3 +90,17 @@ def test_mock_output_is_repeatable_and_checks_links():
     invalid["cases"][0]["criterion_keys"] = ["missing"]
     with pytest.raises(ValidationError):
         AnalysisOutput.model_validate(invalid)
+
+
+def test_explicit_regeneration_preserves_previous_revision(client):
+    base, requirement = setup_requirement(client)
+    client.put(f"{base}/requirements/{requirement['id']}",
+               json={"statement": requirement["statement"], "status": "approved"})
+    design = f"{base}/test-design"
+    assert client.post(f"{design}/generate").json()["generated"] == 1
+    assert client.post(f"{design}/generate").json()["unchanged"] == 1
+    assert client.post(f"{design}/generate", params={"regenerate": "true"}).json()["generated"] == 1
+    revisions = client.get(design).json()
+    assert len(revisions) == 2
+    assert not revisions[0]["current"] and revisions[1]["current"]
+    assert revisions[1]["cases"][0]["status"] == "draft"

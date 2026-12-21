@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { qualityAnalyticsApi } from './qualityAnalyticsApi'
 import type { CoverageCounts, CoverageReport, FailureWorkspace as FailureData } from './qualityAnalyticsApi'
 import type { WorkspaceFocus } from './ProjectQualityWorkspace'
+import type { LlmSettings } from './llmApi'
 import './qualityAnalytics.css'
 
 function errorMessage(error: unknown) {
@@ -18,8 +19,9 @@ function CoverageCard({ title, counts }: { title: string, counts: CoverageCounts
   </div>
 }
 
-export default function QualityAnalyticsWorkspace({ projectId, refreshKey, onOpen }: {
+export default function QualityAnalyticsWorkspace({ projectId, refreshKey, onOpen, llm, onLlmActivity }: {
   projectId: string, refreshKey: number, onOpen: (focus: WorkspaceFocus) => void,
+  llm?: LlmSettings, onLlmActivity: () => void,
 }) {
   const [report, setReport] = useState<CoverageReport>()
   const [failures, setFailures] = useState<FailureData>()
@@ -54,7 +56,7 @@ export default function QualityAnalyticsWorkspace({ projectId, refreshKey, onOpe
       const result = await qualityAnalyticsApi.analyze(projectId, selectedRun)
       setFailures(current => current && { ...current, analyses: [result, ...current.analyses] })
     } catch (error) { setFailureError(errorMessage(error)) }
-    finally { setAnalyzing(false) }
+    finally { setAnalyzing(false); onLlmActivity() }
   }
   const requirements = report?.requirements.filter(r => !uncoveredOnly || !r.executed) ?? []
   return <>
@@ -99,7 +101,7 @@ export default function QualityAnalyticsWorkspace({ projectId, refreshKey, onOpe
     </section>
     <section className="panel quality-analytics">
       <div className="panel-heading"><div><span className="eyebrow">FAILURE ANALYSIS</span><h2>Failure investigation</h2>
-        <p>Generate local suggestions from failed Robot results. Execution status stays unchanged.</p></div></div>
+        <p>Generate suggestions from failed Robot results. Execution status stays unchanged.</p></div></div>
       <div className="analytics-body">
         {failureError && <div className="error-banner" role="alert">{failureError} <button onClick={() => void loadFailures()}>Reload</button></div>}
         {!failures && !failureError && <p className="muted">Loading failure history…</p>}
@@ -108,9 +110,9 @@ export default function QualityAnalyticsWorkspace({ projectId, refreshKey, onOpe
             <div className="analysis-controls"><label>Failed execution<select value={selectedRun} disabled={analyzing}
               onChange={e => setSelectedRun(e.target.value)}>
               {failures.failed_runs.map(run => <option key={run.id} value={run.id}>{run.suite_name} · {new Date(run.created_at).toLocaleString()} · {run.failed_count} failed</option>)}
-            </select></label><button className="primary" disabled={analyzing || !selectedRun} onClick={() => void analyze()}>
+            </select></label><button className="primary" disabled={analyzing || !selectedRun || !llm?.ready} onClick={() => void analyze()}>
               {analyzing ? 'Analyzing…' : 'Analyze failures'}</button></div>}
-          <p className="muted">The free mock provider uses message patterns to suggest possible causes. Review the Robot log and screenshots before acting.</p>
+          <p className="muted">{llm?.provider === 'mock' ? 'The free mock provider uses message patterns to suggest possible causes.' : 'OpenAI analysis may incur charges when enabled.'} Review the Robot log and screenshots before acting.</p>
           <h3>Analysis history</h3>
           {failures.analyses.length === 0 ? <p className="muted">No analyses saved yet.</p> :
             <div className="coverage-list">{failures.analyses.map(a => <article className="analysis-record" key={a.id}>

@@ -5,6 +5,7 @@ import { requirementsApi } from './requirementsApi'
 import type { Requirement } from './requirementsApi'
 import { Icon } from './icons'
 import type { WorkspaceFocus } from './ProjectQualityWorkspace'
+import type { LlmSettings } from './llmApi'
 import './testDesign.css'
 
 function message(error: unknown) {
@@ -102,14 +103,16 @@ function CriterionEditor({ projectId, analysisId, item, onClose, onSaved }: {
   </section></div>
 }
 
-export default function TestDesignWorkspace({ projectId, refreshKey, onChange, focus, onFocused, onOpen }: {
+export default function TestDesignWorkspace({ projectId, refreshKey, onChange, focus, onFocused, onOpen, llm, onLlmActivity }: {
   projectId: string, refreshKey: number, onChange: () => void, focus?: WorkspaceFocus, onFocused: () => void,
   onOpen: (focus: WorkspaceFocus) => void,
+  llm?: LlmSettings, onLlmActivity: () => void,
 }) {
   const [analyses, setAnalyses] = useState<Analysis[]>([])
   const [requirements, setRequirements] = useState<Requirement[]>([])
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [confirmRegeneration, setConfirmRegeneration] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [editing, setEditing] = useState<TestCase>()
@@ -141,14 +144,15 @@ export default function TestDesignWorkspace({ projectId, refreshKey, onChange, f
   const pending = approved.filter(r => !analyses.some(a => a.requirement_id === r.id && a.current)).length
   const visible = analyses.filter(a => history || a.current)
   const editingAnalysis = editing && analyses.find(a => a.cases.some(c => c.id === editing.id))
-  async function generate() {
+  async function generate(regenerate = false) {
+    setConfirmRegeneration(false)
     setGenerating(true); setError(''); setNotice('')
     try {
-      const result = await generationApi.generate(projectId)
+      const result = await generationApi.generate(projectId, regenerate)
       setNotice(`Generated design for ${result.generated} requirement(s). ${result.unchanged} unchanged.`)
-      await load()
+      onChange()
     } catch (err) { setError(message(err)) }
-    finally { setGenerating(false) }
+    finally { setGenerating(false); onLlmActivity() }
   }
   async function saveCase(data: CaseUpdate) {
     if (!editing) return
@@ -161,13 +165,25 @@ export default function TestDesignWorkspace({ projectId, refreshKey, onChange, f
   return <section className="panel test-design">
     <div className="panel-heading"><div><span className="eyebrow">TEST DESIGN</span><h2>Generated test design</h2>
       <p>Generate and review criteria, scenarios and test cases.</p></div>
-      <button className="primary" disabled={loading || generating || pending === 0} onClick={() => void generate()}>
-        <Icon name="plus" size={17}/>{generating ? 'Generating…' : 'Generate with mock'}</button>
+      <div className="review-actions">
+        {approved.length > pending && <button className="secondary" disabled={loading || generating || !llm?.ready}
+          onClick={() => setConfirmRegeneration(true)}>Regenerate all</button>}
+        <button className="primary" disabled={loading || generating || pending === 0 || !llm?.ready} onClick={() => void generate()}>
+          <Icon name="plus" size={17}/>{generating ? 'Generating…' : llm?.provider === 'openai' ? 'Generate with OpenAI' : 'Generate with mock'}</button>
+      </div>
     </div>
     <div className="design-body">
-      <div className="design-info"><span className="mock-badge">Mock provider</span>
+      <div className="design-info"><span className="mock-badge">{llm?.provider === 'mock' ? 'Mock provider' : llm?.provider === 'openai' ? 'OpenAI provider' : 'Provider unavailable'}</span>
         <span>{approved.length} approved requirements · {pending} ready to generate</span></div>
-      <p className="muted">Local, deterministic templates. No API key or paid service is used. Review the generated content before approving it.</p>
+      <p className="muted">{llm?.provider === 'mock' ? 'Local, deterministic templates. No API key or paid service is used.' : 'Review provider settings before generating. OpenAI requests may incur charges.'} Review the generated content before approving it.</p>
+      {confirmRegeneration && <div className="design-questions" role="alert">
+        <strong>Generate a new revision for every approved requirement?</strong>
+        <p>Current designs remain in history. New cases need approval and new automation suites. {llm?.provider === 'openai' ? 'This sends requests to OpenAI and may incur charges.' : ''}</p>
+        <div className="review-actions">
+          <button className="secondary" onClick={() => setConfirmRegeneration(false)}>Cancel</button>
+          <button className="primary" disabled={generating || !llm?.ready} onClick={() => void generate(true)}>Confirm regeneration</button>
+        </div>
+      </div>}
       {error && <div className="error-banner" role="alert">{error} <button onClick={() => void load()}>Reload</button></div>}
       {notice && <p className="design-notice" role="status">{notice}</p>}
       {loading ? <p className="muted">Loading test design…</p> : <>

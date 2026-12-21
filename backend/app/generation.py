@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_session
 from app.generation_models import AcceptanceCriterion, GenerationRun, RequirementAnalysis, TestCase, TestScenario, case_criteria
-from app.generation_provider import GenerationProvider, MockProvider
+from app.generation_provider import GenerationProvider
+from app.llm_client import LlmProviderError
+from app.llm_providers import generation_provider, provider_client
 from app.generation_schemas import AnalysisRead, CaseRead, CaseUpdate, CriterionRead, CriterionUpdate, GenerateResult
 from app.projects import find_project
 from app.requirements_models import Requirement
@@ -13,8 +15,9 @@ from app.requirements_models import Requirement
 router = APIRouter(prefix="/projects/{project_id}/test-design", tags=["test design"])
 
 
-def get_provider() -> GenerationProvider:
-    return MockProvider()
+def get_provider(project_id: str, session: Session = Depends(get_session)):
+    with provider_client(project_id, session) as client:
+        yield generation_provider(client)
 
 
 def generated_code(prefix: str, requirement_code: str, revision: int, position: int) -> str:
@@ -53,20 +56,23 @@ def get_design(project_id: str, session: Session = Depends(get_session)):
 
 
 @router.post("/generate", response_model=GenerateResult)
-def generate_design(project_id: str, session: Session = Depends(get_session),
+def generate_design(project_id: str, regenerate: bool = False, session: Session = Depends(get_session),
                     provider: GenerationProvider = Depends(get_provider)):
     find_project(project_id, session)
     latest = latest_analyses(session, project_id)
     requirements = session.scalars(select(Requirement).where(
         Requirement.project_id == project_id, Requirement.status == "approved"
     ).order_by(Requirement.code)).all()
-    pending = [req for req in requirements if req.id not in latest or latest[req.id].statement_snapshot != req.statement]
+    pending = [req for req in requirements if regenerate or req.id not in latest
+               or latest[req.id].statement_snapshot != req.statement]
     if not pending:
         return GenerateResult(generated=0, unchanged=len(requirements))
 
     # Validate every provider response before writing any generated records.
     try:
         outputs = [(req, provider.generate(req.code, req.statement)) for req in pending]
+    except LlmProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="Generated design failed validation.") from exc
 

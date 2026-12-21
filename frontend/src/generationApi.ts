@@ -19,7 +19,7 @@ export interface Analysis {
 const base = (project: string) => `/projects/${project}/test-design`
 export const generationApi = {
   list: (project: string) => request<Analysis[]>(base(project)),
-  generate: (project: string) => request<{ generated: number, unchanged: number }>(`${base(project)}/generate`, { method: 'POST' }),
+  generate: (project: string, regenerate = false) => request<{ generated: number, unchanged: number }>(`${base(project)}/generate${regenerate ? '?regenerate=true' : ''}`, { method: 'POST' }),
   update: (project: string, id: string, data: CaseUpdate) =>
     request<TestCase>(`${base(project)}/cases/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   saveCriterion: (project: string, analysisId: string, id: string | undefined, statement: string, status: CaseStatus) =>
