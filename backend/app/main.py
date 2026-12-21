@@ -1,0 +1,19 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import Settings
+from app.projects import router
+
+app = FastAPI(title="TestPilot API", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[Settings().frontend_origin],
+    allow_methods=["GET", "POST", "PUT"],
+    allow_headers=["Content-Type"],
+)
+app.include_router(router, prefix="/api")
+
+
+@app.get("/api/health", tags=["health"])
+def health():
+    return {"status": "ok"}
