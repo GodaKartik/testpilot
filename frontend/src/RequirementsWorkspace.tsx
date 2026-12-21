@@ -54,7 +54,9 @@ function RequirementEditor({ projectId, requirement, document, onClose, onSaved 
   </div>
 }
 
-export default function RequirementsWorkspace({ projectId }: { projectId: string }) {
+export default function RequirementsWorkspace({ projectId, onChange, focusId, onFocused }: {
+  projectId: string, onChange: () => void, focusId?: string, onFocused: () => void,
+}) {
   const [documents, setDocuments] = useState<SourceDocument[]>([])
   const [requirements, setRequirements] = useState<Requirement[]>([])
   const [documentId, setDocumentId] = useState('')
@@ -74,6 +76,10 @@ export default function RequirementsWorkspace({ projectId }: { projectId: string
     finally { setLoading(false) }
   }
   useEffect(() => { void load() }, [projectId])
+  useEffect(() => {
+    const item = requirements.find(r => r.id === focusId)
+    if (item) { setEditing(item); onFocused() }
+  }, [focusId, requirements, onFocused])
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -86,6 +92,7 @@ export default function RequirementsWorkspace({ projectId }: { projectId: string
       const document = await requirementsApi.upload(projectId, file)
       setDocumentId(document.id); setStatus('all'); setSearch('')
       await load()
+      onChange()
     } catch (err) { setError(errorMessage(err)) }
     finally { setUploading(false) }
   }
@@ -97,6 +104,7 @@ export default function RequirementsWorkspace({ projectId }: { projectId: string
   function saved(item: Requirement) {
     setRequirements(current => current.map(old => old.id === item.id ? item : old))
     setEditing(undefined)
+    onChange()
   }
   return <section className="requirements-workspace">
     <div className="panel requirements-panel">

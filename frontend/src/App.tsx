@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { projectsApi } from './api'
 import type { Project, ProjectStatus } from './api'
 import { BrandMark, Icon } from './icons'
-import RequirementsWorkspace from './RequirementsWorkspace'
+import ProjectQualityWorkspace from './ProjectQualityWorkspace'
 
 type View = 'overview' | 'projects' | 'archived' | 'detail'
 type Editor = { project?: Project } | null
@@ -119,7 +119,7 @@ export default function App() {
           </div>
           {loading ? <div className="empty">Loading projects…</div> : error ? <div className="empty">Projects are unavailable.</div> : (view === 'overview' ? active : visible).length === 0 ? <div className="empty"><div className="empty-icon"><Icon name="folder" size={25}/></div><strong>{search ? 'No matching projects' : view === 'archived' ? 'No archived projects' : 'No projects yet'}</strong><p>{search ? 'Try a different search.' : view === 'archived' ? 'Archived projects will appear here.' : 'Create your first project to get started.'}</p>{!search && view !== 'archived' && <button className="secondary" onClick={() => setEditor({})}><Icon name="plus" size={16}/> Create project</button>}</div> : <div className="table-wrap"><table><thead><tr><th>Project</th><th>Status</th><th>Last updated</th><th><span className="sr-only">Open</span></th></tr></thead><tbody>{(view === 'overview' ? active.slice(0, 5) : visible).map(project => <tr key={project.id}><td><button className="project-link" onClick={() => openProject(project)}><span className="project-icon"><Icon name="folder" size={18}/></span><span><strong>{project.name}</strong><small>{project.description || 'No description'}</small></span></button></td><td><span className={`badge ${project.status}`}>{project.status}</span></td><td>{formatDate(project.updated_at)}</td><td><button className="icon-button" aria-label={`Open ${project.name}`} onClick={() => openProject(project)}><Icon name="arrow" size={17}/></button></td></tr>)}</tbody></table></div>}
         </section>}
-        {view === 'detail' && selected && <RequirementsWorkspace key={selected.id} projectId={selected.id}/>}
+        {view === 'detail' && selected && <ProjectQualityWorkspace key={selected.id} projectId={selected.id}/>}
       </div>
     </main>
     {editor && <ProjectEditor editor={editor} onClose={() => setEditor(null)} onSave={save}/>}

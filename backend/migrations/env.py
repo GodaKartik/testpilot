@@ -5,6 +5,7 @@ from app.config import Settings
 from app.database import Base
 from app import models  # noqa: F401
 from app import requirements_models  # noqa: F401
+from app import generation_models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", Settings().database_url.replace("%", "%%"))

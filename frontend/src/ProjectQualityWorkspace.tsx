@@ -1,0 +1,20 @@
+import { useCallback, useState } from 'react'
+import RequirementsWorkspace from './RequirementsWorkspace'
+import TestDesignWorkspace from './TestDesignWorkspace'
+import TraceabilityWorkspace from './TraceabilityWorkspace'
+
+export type WorkspaceFocus = { type: 'requirement' | 'criterion' | 'case', id: string }
+
+export default function ProjectQualityWorkspace({ projectId }: { projectId: string }) {
+  const [revision, setRevision] = useState(0)
+  const [focus, setFocus] = useState<WorkspaceFocus>()
+  const clearFocus = useCallback(() => setFocus(undefined), [])
+  const changed = useCallback(() => setRevision(value => value + 1), [])
+  return <>
+    <RequirementsWorkspace projectId={projectId} onChange={changed}
+      focusId={focus?.type === 'requirement' ? focus.id : undefined} onFocused={clearFocus}/>
+    <TestDesignWorkspace projectId={projectId} refreshKey={revision} onChange={changed}
+      focus={focus?.type === 'case' || focus?.type === 'criterion' ? focus : undefined} onFocused={clearFocus} onOpen={setFocus}/>
+    <TraceabilityWorkspace projectId={projectId} refreshKey={revision} onOpen={setFocus}/>
+  </>
+}
